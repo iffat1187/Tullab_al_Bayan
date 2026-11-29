@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from 'react'
+import React, { createContext, useCallback, useContext, useId, useRef, useState } from 'react'
 import { CheckCircle2, AlertCircle, X } from 'lucide-react'
 
 export function PageHeader({ title, description, actions, children }) {
@@ -36,7 +36,7 @@ export function SkeletonRows({ rows = 5, label = 'Loading…' }) {
       {Array.from({ length: rows }, (_, index) => (
         <div key={index} className="skeleton-row">
           <span className="skeleton skeleton-circle" />
-          <span className="grid flex-1 gap-1.5"><span className="skeleton w-40" /><span className="skeleton w-20" /></span>
+          <span className="grid min-w-0 flex-1 gap-1.5"><span className="skeleton w-40 max-w-full" /><span className="skeleton w-20 max-w-full" /></span>
           <span className="skeleton hidden w-48 sm:block" />
         </div>
       ))}
@@ -127,16 +127,8 @@ export function dhakaWeekday() {
 export function BatchSwitcher({ batches, selectedId, onSelect, counts, allLabel }) {
   const today = dhakaWeekday()
   const options = allLabel ? [{ id: null, name: allLabel }, ...batches] : batches
-  const row = useRef(null)
-  useEffect(() => {
-    // Keep the chosen batch visible when the row scrolls sideways on small screens.
-    const chip = row.current?.querySelector('[aria-pressed="true"]')
-    if (chip && row.current.scrollWidth > row.current.clientWidth) {
-      row.current.scrollLeft = chip.offsetLeft - (row.current.clientWidth - chip.offsetWidth) / 2
-    }
-  }, [selectedId])
   return (
-    <div ref={row} className="batch-switcher" role="group" aria-label="Choose a batch">
+    <div className="batch-switcher" role="group" aria-label="Choose a batch">
       {options.map(batch => (
         <button key={batch.id ?? 'all'} type="button" className="batch-chip"
           aria-pressed={selectedId === batch.id} onClick={() => onSelect(batch.id)}>

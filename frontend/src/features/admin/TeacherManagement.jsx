@@ -85,7 +85,7 @@ function TeacherDialog({ mode, account, onCancel, onSaved }) {
   return (
     <dialog ref={dialog} className="dialog max-w-lg" aria-labelledby="teacher-action-title"
       onCancel={event => { event.preventDefault(); if (!saving) onCancel() }}>
-      <form className="grid gap-4 p-5" onSubmit={submit}>
+      <form className="grid grid-cols-1 gap-4" onSubmit={submit}>
         <h2 id="teacher-action-title" className="font-semibold">{title}</h2>
         <p className="break-words">{account.full_name || account.email}{account.full_name && account.email ? ' (' + account.email + ')' : ''}</p>
         {approval || editing ? <>

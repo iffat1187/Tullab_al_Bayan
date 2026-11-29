@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { LogOut, Menu, RefreshCw, X } from 'lucide-react'
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import AccountAvatar from '../features/auth/AccountAvatar.jsx'
@@ -8,6 +8,8 @@ import { useLiveAuth } from '../features/auth/useLiveAuth.js'
 import { KhatamPattern, Notice, ToastProvider } from '../components/ui.jsx'
 import { navigationFor, roleLabels, WorkspacePage } from './portalNavigation.jsx'
 import './portal.css'
+
+const drawerViewport = '(max-width: 860px)'
 
 function StarMark({ size = 28 }) {
   return (
@@ -168,18 +170,34 @@ function PendingAccessScreen({ account, onRetry, onSignOut, signOutError }) {
 function PortalLayout({ role, account, onSignOut, signOutError, groups }) {
   const label = roleLabels[role]
   const { key: locationKey, pathname } = useLocation()
+  const [useDrawer, setUseDrawer] = useState(() => window.matchMedia(drawerViewport).matches)
   const [openAt, setOpenAt] = useState(null)
-  const menuOpen = openAt === locationKey
+  const drawer = useRef(null)
+  const menuOpen = useDrawer && openAt === locationKey
   const closeMenu = () => setOpenAt(null)
   const accountSubtitle = role === 'student'
     ? (account.id ?? 'Student') + (account.isActive ? '' : ', inactive')
     : label
 
   useEffect(() => {
-    if (!menuOpen) return undefined
-    const onKey = event => { if (event.key === 'Escape') setOpenAt(null) }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    const viewport = window.matchMedia(drawerViewport)
+    function updateLayout() {
+      setUseDrawer(viewport.matches)
+      if (!viewport.matches) setOpenAt(null)
+    }
+    viewport.addEventListener('change', updateLayout)
+    updateLayout()
+    return () => viewport.removeEventListener('change', updateLayout)
+  }, [])
+
+  useEffect(() => {
+    const dialog = drawer.current
+    if (menuOpen && dialog && !dialog.open) {
+      dialog.showModal()
+      dialog.querySelector('nav [aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
+    } else if (!menuOpen && dialog?.open) {
+      dialog.close()
+    }
   }, [menuOpen])
 
   function navigationLinks(pages) {
@@ -190,21 +208,15 @@ function PortalLayout({ role, account, onSignOut, signOutError, groups }) {
     ))
   }
 
-  return (
-    <ToastProvider>
-    <div className="portal">
-      <a href="#portal-content" className="skip-link">Skip to content</a>
-      <header className="portal-topbar brand-surface">
-        <Brand />
-        <button type="button" className="portal-menu-toggle" aria-controls="portal-sidebar" aria-expanded={menuOpen}
-          onClick={() => setOpenAt(menuOpen ? null : locationKey)}>
-          {menuOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />} Menu
-        </button>
-      </header>
-      <div className="sidebar-backdrop" data-open={menuOpen} onClick={closeMenu} aria-hidden="true" />
-      <aside id="portal-sidebar" className="sidebar brand-surface" data-open={menuOpen}>
+  const sidebar = (
+      <aside className="sidebar brand-surface">
         <KhatamPattern opacity={0.1} />
-        <div className="sidebar-brand"><Brand /></div>
+        <div className="sidebar-brand">
+          <Brand />
+          {useDrawer && <button type="button" className="sidebar-close" aria-label="Close menu" onClick={closeMenu}>
+            <X size={20} aria-hidden="true" />
+          </button>}
+        </div>
         <nav aria-label={label + ' navigation'}>
           {groups.filter(group => group.pages.some(page => !page.hiddenFromSidebar)).map(group => (
             <section key={group.title} aria-labelledby={'nav-' + group.title.toLowerCase()}>
@@ -222,11 +234,30 @@ function PortalLayout({ role, account, onSignOut, signOutError, groups }) {
               <small>{accountSubtitle}</small>
             </span>
           </NavLink>
-          <button type="button" className="sidebar-sign-out" onClick={onSignOut}>
+          <button type="button" className="sidebar-sign-out" onClick={() => { closeMenu(); onSignOut() }}>
             <LogOut size={17} aria-hidden="true" /> Sign out
           </button>
         </div>
       </aside>
+  )
+
+  return (
+    <ToastProvider>
+    <div className="portal">
+      <a href="#portal-content" className="skip-link">Skip to content</a>
+      {useDrawer ? <>
+        <header className="portal-topbar brand-surface">
+          <Brand />
+          <button type="button" className="portal-menu-toggle" aria-controls="portal-sidebar" aria-expanded={menuOpen}
+            onClick={() => setOpenAt(locationKey)}>
+            <Menu size={19} aria-hidden="true" /> Menu
+          </button>
+        </header>
+        <dialog id="portal-sidebar" ref={drawer} className="sidebar-drawer" aria-label={label + ' menu'}
+          onClose={closeMenu} onClick={event => { if (event.target === event.currentTarget) closeMenu() }}>
+          {sidebar}
+        </dialog>
+      </> : sidebar}
       <main id="portal-content" tabIndex={-1} className="portal-content">
         {signOutError && <Notice tone="error" className="mb-4">{signOutError}</Notice>}
         <div key={pathname} className="page-enter"><Outlet context={{ role, account }} /></div>

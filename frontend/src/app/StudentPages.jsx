@@ -75,7 +75,7 @@ export function StudentOverview() {
         <section className="panel" aria-labelledby="recent-homework">
           <div className="panel-head"><h2 id="recent-homework">Homework</h2><Link to="/student/homework" className="btn btn-ghost btn-sm">See all</Link></div>
           {state.homework.length ? <ul className="progress-list">{state.homework.slice(0, 4).map(item => (
-            <li key={item.id}><div className="progress-row"><span className="font-medium break-words">{item.title}</span>{item.deadline && <span>Due <time dateTime={item.deadline}>{formatDate(item.deadline)}</time></span>}</div></li>
+            <li key={item.id}><div className="progress-row"><span className="font-medium">{item.title}</span>{item.deadline && <span>Due <time dateTime={item.deadline}>{formatDate(item.deadline)}</time></span>}</div></li>
           ))}</ul> : <EmptyState>{account.isActive ? 'No homework right now.' : 'Homework is only for enrolled students.'}</EmptyState>}
         </section>
         <section className="panel" aria-labelledby="latest-tuition">

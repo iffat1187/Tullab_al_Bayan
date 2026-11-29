@@ -156,12 +156,13 @@ function BatchAttendance({ batchId, batch, students }) {
       </div>
       {!students.length ? <EmptyState title="No students in this batch">Add students from the Students page.</EmptyState>
         : state.loading && !state.sessions.length ? <SkeletonRows rows={6} label="Loading roster…" />
-          : <table className="data-table attendance-roster" aria-label="Attendance roster">
-            <thead><tr><th scope="col">Student</th><th scope="col">Mark</th></tr></thead>
-            <tbody>{roster.map(student => (
-              <tr key={student.uuid} className={session && student.mark === 'Unmarked' ? 'roster-row-unmarked' : undefined}>
-                <th scope="row"><Person name={student.name} sub={student.id} /></th>
-                <td>
+          : <div className="table-scroll" role="region" tabIndex={0} aria-labelledby="roster-title">
+          <table className="data-table attendance-roster" role="table" aria-label="Attendance roster">
+            <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Student</th><th scope="col" role="columnheader">Mark</th></tr></thead>
+            <tbody role="rowgroup">{roster.map(student => (
+              <tr key={student.uuid} role="row" className={session && student.mark === 'Unmarked' ? 'roster-row-unmarked' : undefined}>
+                <th scope="row" role="rowheader"><Person name={student.name} sub={student.id} /></th>
+                <td role="cell">
                   <div role="group" aria-label={`Attendance for ${student.name}`} className="mark-group" aria-busy={Boolean(saving[student.uuid])}>
                     {markOptions.map(mark => <button key={mark} type="button" disabled={!session} data-mark={mark} aria-pressed={student.mark === mark} onClick={() => updateMark(student, mark)}>{mark}</button>)}
                   </div>
@@ -169,7 +170,7 @@ function BatchAttendance({ batchId, batch, students }) {
                 </td>
               </tr>
             ))}</tbody>
-          </table>}
+          </table></div>}
     </section>
   </>
 }
