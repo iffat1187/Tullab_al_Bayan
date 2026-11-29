@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react'
 import { BookOpenText, Ear, MessageCircle, PenLine } from 'lucide-react'
 import { useOutletContext } from 'react-router-dom'
-import { LoadingState, Notice, PageHeader } from '../../components/ui.jsx'
+import { Notice, PageHeader } from '../../components/ui.jsx'
 import { listSkillDescriptions, saveSkillDescription } from './curriculumRepository.js'
 import { curriculumSkills } from './curriculumSkills.js'
 
-const icons = { speaking: MessageCircle, writing: PenLine, listening: Ear, reading: BookOpenText }
+const icons = { reading: BookOpenText, writing: PenLine, speaking: MessageCircle, listening: Ear }
 
 function SkillCard({ skill, description, canEdit, onSaved }) {
   const Icon = icons[skill.id]
@@ -51,8 +51,8 @@ function SkillCard({ skill, description, canEdit, onSaved }) {
             </div>
           </form>
         ) : <>
-          <p className="mt-1 whitespace-pre-wrap break-words text-muted">{description ?? 'Description unavailable.'}</p>
-          {canEdit && description != null && <button type="button" className="btn btn-secondary btn-sm mt-2" aria-label={`Edit ${skill.title} description`}
+          <p className="mt-1 whitespace-pre-wrap break-words text-muted">{description}</p>
+          {canEdit && <button type="button" className="btn btn-secondary btn-sm mt-2" aria-label={`Edit ${skill.title} description`}
             onClick={() => { setDraft(description); setSaved(false) }}>Edit</button>}
           {saved && <p role="status" className="mt-2">Description saved.</p>}
         </>}
@@ -83,16 +83,24 @@ export default function CurriculumAnalysis() {
   return (
     <>
       <PageHeader title="Skills we teach" description="Every lesson works on these four skills together." />
-      {error ? <Notice tone="error" action={<button type="button" className="btn btn-secondary btn-sm" onClick={() => {
+      {error && <Notice tone="error" className="mb-4" action={<button type="button" className="btn btn-secondary btn-sm" onClick={() => {
         setError(false)
         setAttempt(value => value + 1)
-      }}>Try again</button>}>Skill descriptions could not be loaded.</Notice>
-        : !descriptions ? <LoadingState>Loading skill descriptions…</LoadingState>
-          : <ul aria-label="Course skills" className="grid gap-3 md:grid-cols-2">
-            {curriculumSkills.map(skill => (
-              <SkillCard key={skill.id} skill={skill} description={descriptions[skill.id]} canEdit={role === 'admin'} onSaved={applyDescription} />
-            ))}
-          </ul>}
+      }}>Try again</button>}>Showing default descriptions. Saved descriptions could not be loaded.</Notice>}
+      <ul aria-label="Course skills" className="grid gap-3 md:grid-cols-2">
+        {curriculumSkills.map(skill => {
+          const savedDescription = descriptions?.[skill.id]
+          return (
+            <SkillCard
+              key={skill.id}
+              skill={skill}
+              description={savedDescription ?? skill.description}
+              canEdit={role === 'admin' && savedDescription != null}
+              onSaved={applyDescription}
+            />
+          )
+        })}
+      </ul>
     </>
   )
 }
