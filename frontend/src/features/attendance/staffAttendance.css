@@ -1,5 +1,12 @@
-.attendance-toolbar { display: grid; gap: 1rem; align-items: end; }
-@media (min-width: 720px) { .attendance-toolbar { grid-template-columns: 12rem minmax(0, 1fr) auto; } }
+.attendance-toolbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: end; }
+@container portal (min-width: 36rem) {
+  .attendance-toolbar { grid-template-columns: 12rem minmax(0, 1fr); }
+  .new-session { grid-column: 1 / -1; }
+}
+@container portal (min-width: 49rem) {
+  .attendance-toolbar { grid-template-columns: 12rem minmax(0, 1fr) auto; }
+  .new-session { grid-column: auto; }
+}
 
 .session-tabs { display: flex; flex-wrap: wrap; gap: .4rem; }
 .session-tab {
@@ -32,13 +39,17 @@
 @keyframes mark-pop { 0% { scale: .9; } 100% { scale: 1; } }
 
 .roster-row-unmarked .avatar { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--gold); }
+@media (max-width: 860px), (pointer: coarse) { .session-tab, .mark-group button { min-height: 44px; } }
 
-@media (max-width: 720px) {
+@container portal (max-width: 41rem) {
   .attendance-roster thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .attendance-roster, .attendance-roster tbody, .attendance-roster tr, .attendance-roster th, .attendance-roster td { display: block; }
   .attendance-roster tbody tr { padding: .85rem 1rem; }
   .attendance-roster tbody th, .attendance-roster tbody td { padding: 0; }
   .attendance-roster tbody td { margin-top: .6rem; }
-  .mark-group { display: grid; width: 100%; }
-  .mark-group button { min-height: 44px; }
+  .mark-group { display: grid; width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container portal (max-width: 25rem) {
+  .new-session > * { flex: 1 1 8rem; }
+  .mark-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

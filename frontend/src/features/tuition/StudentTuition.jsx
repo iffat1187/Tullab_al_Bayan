@@ -21,15 +21,15 @@ export function TuitionHistory({ studentUuid, waiverOnly = false }) {
   if (!records.length) return <EmptyState>{waiverOnly ? 'No scholarship has been recorded.' : 'No tuition has been recorded yet.'}</EmptyState>
   return (
     <div className="table-scroll" tabIndex={0} role="region" aria-label="Monthly tuition records">
-      <table className="data-table">
-        <thead><tr><th scope="col">Month</th><th scope="col" className="num">Base fee</th><th scope="col">Scholarship</th><th scope="col" className="num">Amount due</th><th scope="col">Status</th></tr></thead>
-        <tbody>{records.map(record => (
-          <tr key={record.id}>
-            <th scope="row">{formatBillingMonth(record.month)}</th>
-            <td className="num">{record.baseFee === null ? feeNotSetStatus : formatTuitionAmount(record.baseFee)}</td>
-            <td>{formatScholarship(record.scholarship)}</td>
-            <td className="num font-medium">{record.due === null ? '—' : formatTuitionAmount(record.due)}</td>
-            <td><StatusPill status={record.status} /></td>
+      <table className="data-table stacked-table" role="table">
+        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Month</th><th scope="col" role="columnheader" className="num">Base fee</th><th scope="col" role="columnheader">Scholarship</th><th scope="col" role="columnheader" className="num">Amount due</th><th scope="col" role="columnheader">Status</th></tr></thead>
+        <tbody role="rowgroup">{records.map(record => (
+          <tr key={record.id} role="row">
+            <th scope="row" role="rowheader">{formatBillingMonth(record.month)}</th>
+            <td role="cell" data-label="Base fee" className="num">{record.baseFee === null ? feeNotSetStatus : formatTuitionAmount(record.baseFee)}</td>
+            <td role="cell" data-label="Scholarship">{formatScholarship(record.scholarship)}</td>
+            <td role="cell" data-label="Amount due" className="num font-medium">{record.due === null ? '—' : formatTuitionAmount(record.due)}</td>
+            <td role="cell" data-label="Status"><StatusPill status={record.status} /></td>
           </tr>
         ))}</tbody>
       </table>

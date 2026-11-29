@@ -46,13 +46,13 @@ function BatchCalendar({ batch }) {
       <section className="panel" aria-labelledby="calendar-month">
         <div className="panel-head">
           <h2 id="calendar-month" aria-live="polite">{label}</h2>
-          <div className="flex gap-1">
-            <button type="button" className="btn btn-secondary btn-sm" aria-label="Previous month" onClick={() => setMonth(value => shiftMonth(value, -1))}><ChevronLeft size={17} /></button>
+          <div className="flex flex-wrap gap-1" role="group" aria-label="Calendar month">
+            <button type="button" className="btn btn-secondary btn-sm btn-icon" aria-label="Previous month" onClick={() => setMonth(value => shiftMonth(value, -1))}><ChevronLeft size={17} aria-hidden="true" /></button>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => setMonth(currentMonth)} disabled={month === currentMonth}>This month</button>
-            <button type="button" className="btn btn-secondary btn-sm" aria-label="Next month" onClick={() => setMonth(value => shiftMonth(value, 1))}><ChevronRight size={17} /></button>
+            <button type="button" className="btn btn-secondary btn-sm btn-icon" aria-label="Next month" onClick={() => setMonth(value => shiftMonth(value, 1))}><ChevronRight size={17} aria-hidden="true" /></button>
           </div>
         </div>
-        <div className="hidden lg:block">
+        <div className="calendar-month-grid">
           <table className="calendar-grid" aria-label={label + ' schedule'}>
             <thead><tr>{weekdays.map(day => <th scope="col" key={day}>{day}</th>)}</tr></thead>
             <tbody>{weeks.map((week, index) => (
@@ -66,7 +66,7 @@ function BatchCalendar({ batch }) {
             ))}</tbody>
           </table>
         </div>
-        <ol aria-label={label + ' class dates'} className="calendar-list lg:hidden">
+        <ol aria-label={label + ' class dates'} className="calendar-list">
           {classes.length ? classes.map(assignment => (
             <li key={assignment.date} data-today={assignment.date === today} data-past={assignment.date < today}>
               <time dateTime={assignment.date} aria-current={assignment.date === today ? 'date' : undefined}>{fullDate.format(new Date(assignment.date + 'T00:00:00Z'))}</time>
@@ -201,8 +201,8 @@ function StaffCalendar({ role }) {
     }}>Try again</button>}>{error}</Notice>
       : !batches ? <LoadingState>Loading batches…</LoadingState>
         : !batches.length ? <Notice tone="info">No batches are set up yet.</Notice>
-          : !batch ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7" role="group" aria-label="Choose a batch calendar">
-            {batches.map(item => <button key={item.id} type="button" className="btn btn-secondary aspect-square w-full whitespace-normal"
+          : !batch ? <div className="calendar-batches" role="group" aria-label="Choose a batch calendar">
+            {batches.map(item => <button key={item.id} type="button" className="btn btn-secondary"
               onClick={() => setSelectedId(item.id)}>{item.name} Batch</button>)}
           </div> : <StaffBatchCalendar key={batch.id} role={role} batch={batch} onSaved={applySavedBatch} />}
   </>

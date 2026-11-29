@@ -87,7 +87,7 @@ export default function CurriculumAnalysis() {
         setError(false)
         setAttempt(value => value + 1)
       }}>Try again</button>}>Showing default descriptions. Saved descriptions could not be loaded.</Notice>}
-      <ul aria-label="Course skills" className="grid gap-3 md:grid-cols-2">
+      <ul aria-label="Course skills" className="grid grid-cols-1 gap-3 @min-[38rem]/portal:grid-cols-2">
         {curriculumSkills.map(skill => {
           const savedDescription = descriptions?.[skill.id]
           return (

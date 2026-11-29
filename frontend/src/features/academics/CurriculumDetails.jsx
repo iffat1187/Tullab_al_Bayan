@@ -26,7 +26,7 @@ export default function CurriculumDetails() {
         description="The course follows the 12 student books of this series, from first words to confident speaking, writing, listening and presenting.">
         <p lang="ar" dir="rtl" className="mt-3 w-fit text-3xl leading-relaxed text-brand">العربية بين يدي أولادنا</p>
       </PageHeader>
-      <ol aria-label="Course books" className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+      <ol aria-label="Course books" className="grid grid-cols-1 gap-3 @min-[24rem]/portal:grid-cols-2 @min-[38rem]/portal:grid-cols-3 @min-[56rem]/portal:grid-cols-4 sm:gap-4">
         {curriculumBooks.map(book => (
           <li key={book.number} className="panel min-w-0 p-2.5 sm:p-3">
             <BookCover book={book} />

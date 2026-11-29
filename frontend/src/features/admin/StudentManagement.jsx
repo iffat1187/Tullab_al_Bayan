@@ -157,9 +157,9 @@ function CsvImportDialog({ onClose, onImported }) {
         <button type="button" className="btn btn-ghost" onClick={downloadTemplate}><Download size={16} aria-hidden="true" /> Download template</button>
       </div>
       {error && <Notice tone="error" className="mt-4">{error}</Notice>}
-      {rows.length > 0 && <div className="panel table-scroll mt-4 max-h-72"><table className="data-table"><thead><tr>{Object.keys(rows[0]).map(key => <th key={key}>{key}</th>)}</tr></thead><tbody>{rows.slice(0, 50).map((row, index) => <tr key={index}>{Object.keys(rows[0]).map(key => <td key={key}>{row[key]}</td>)}</tr>)}</tbody></table></div>}
+      {rows.length > 0 && <div className="panel table-scroll mt-4 max-h-72" role="region" tabIndex={0} aria-label="CSV preview"><table className="data-table"><thead><tr>{Object.keys(rows[0]).map(key => <th key={key} scope="col">{key}</th>)}</tr></thead><tbody>{rows.slice(0, 50).map((row, index) => <tr key={index}>{Object.keys(rows[0]).map(key => <td key={key}>{row[key]}</td>)}</tr>)}</tbody></table></div>}
       {result && <Notice tone={result.errors?.length ? 'warn' : 'success'} className="mt-4"><span>{result.imported_count} imported, {result.skipped_count} skipped.</span>{result.errors?.length > 0 && <ul className="mt-2 list-disc pl-5 text-sm">{result.errors.map(item => <li key={item.row}>Row {item.row}: {item.message}</li>)}</ul>}</Notice>}
-      <div className="mt-6 flex justify-end gap-2"><button type="button" className="btn btn-secondary" onClick={close}>Close</button><button type="button" disabled={!rows.length || busy} className="btn btn-primary" onClick={submit}>{busy ? 'Importing…' : `Import ${rows.length} ${rows.length === 1 ? 'student' : 'students'}`}</button></div>
+      <div className="mt-6 flex flex-wrap justify-end gap-2"><button type="button" className="btn btn-secondary" onClick={close}>Close</button><button type="button" disabled={!rows.length || busy} className="btn btn-primary" onClick={submit}>{busy ? 'Importing…' : `Import ${rows.length} ${rows.length === 1 ? 'student' : 'students'}`}</button></div>
     </dialog>
   )
 }
@@ -186,11 +186,12 @@ function AccountLinkPanel({ students, pendingUsers, onChanged }) {
       </summary>
       {error && <Notice tone="error" className="m-4">{error}</Notice>}
       {!unlinked.length ? <EmptyState>Every active student is linked.</EmptyState> : (
-        <div className="table-scroll"><table className="data-table"><thead><tr><th>Student</th><th>Waiting account</th><th><span className="sr-only">Action</span></th></tr></thead><tbody>
-          {unlinked.map(student => <tr key={student.uuid}>
-            <th scope="row"><Person name={student.name} sub={student.email || 'No email on record'} /></th>
-            <td><select className="field min-w-56" aria-label={`Account for ${student.name}`} value={selected[student.uuid] ?? ''} onChange={event => setSelected(current => ({ ...current, [student.uuid]: event.target.value }))}><option value="">Choose an account</option>{pendingUsers.map(user => <option key={user.userId} value={user.userId}>{user.email || user.fullName}</option>)}</select></td>
-            <td className="text-right"><button type="button" disabled={busy === student.uuid || !selected[student.uuid]} className="btn btn-secondary btn-sm" onClick={() => link(student)}><Link2 size={15} aria-hidden="true" /> Link</button></td>
+        <div className="table-scroll" role="region" tabIndex={0} aria-label="Unlinked student accounts">
+          <table className="data-table stacked-table" role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Student</th><th scope="col" role="columnheader">Waiting account</th><th scope="col" role="columnheader"><span className="sr-only">Action</span></th></tr></thead><tbody role="rowgroup">
+          {unlinked.map(student => <tr key={student.uuid} role="row">
+            <th scope="row" role="rowheader"><Person name={student.name} sub={student.email || 'No email on record'} /></th>
+            <td role="cell" data-label="Waiting account" className="stacked-full"><select className="field" aria-label={`Account for ${student.name}`} value={selected[student.uuid] ?? ''} onChange={event => setSelected(current => ({ ...current, [student.uuid]: event.target.value }))}><option value="">Choose an account</option>{pendingUsers.map(user => <option key={user.userId} value={user.userId}>{user.email || user.fullName}</option>)}</select></td>
+            <td role="cell" className="stacked-full text-right"><button type="button" disabled={busy === student.uuid || !selected[student.uuid]} className="btn btn-secondary btn-sm" onClick={() => link(student)}><Link2 size={15} aria-hidden="true" /> Link</button></td>
           </tr>)}
         </tbody></table></div>
       )}
@@ -248,23 +249,28 @@ export default function StudentManagement() {
         <div className="panel-head">
           <div className="flex flex-wrap items-center gap-3">
             <h2 id="students-title">{showActive ? 'Current students' : 'Former students'}</h2>
-            <div className="flex gap-1.5" role="group" aria-label="Enrollment status">
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Enrollment status">
               <button type="button" className="batch-chip" aria-pressed={showActive} onClick={() => setShowActive(true)}>Active</button>
               <button type="button" className="batch-chip" aria-pressed={!showActive} onClick={() => setShowActive(false)}>Inactive</button>
             </div>
           </div>
           <input className="field sm:max-w-xs" type="search" aria-label="Search students" placeholder="Search by name, ID or email" value={search} onChange={event => setSearch(event.target.value)} />
         </div>
-        {visible.length ? <div className="table-scroll"><table className="data-table">
-          <thead><tr><th>Student</th>{batchId === null && <th>Batch</th>}<th>Google email</th><th className="num">Monthly fee</th><th>Scholarship</th><th>Sign-in</th><th><span className="sr-only">Actions</span></th></tr></thead>
-          <tbody>{visible.map(student => <tr key={student.uuid}>
-            <th scope="row" className="whitespace-nowrap"><Person name={student.name} sub={student.id} /></th>
-            {batchId === null && <td>{student.batch}</td>}
-            <td className="whitespace-nowrap">{student.email || <span className="text-danger">Missing</span>}</td>
-            <td className="num">{student.defaultMonthlyFee == null ? <span className="text-muted">Not set</span> : `৳${student.defaultMonthlyFee.toLocaleString('en-BD')}`}</td>
-            <td>{student.defaultScholarshipPercent ? formatScholarship(student.defaultScholarshipPercent) : <span className="text-muted">None</span>}</td>
-            <td>{student.linkedUserId ? <StatusPill status="Linked" /> : <StatusPill tone="neutral">Not signed in yet</StatusPill>}</td>
-            <td><div className="flex justify-end gap-0.5 whitespace-nowrap">
+        {visible.length ? <div className="table-scroll" role="region" tabIndex={0} aria-labelledby="students-title"><table className="data-table stacked-table" role="table">
+          <thead role="rowgroup"><tr role="row">
+            {['Student', ...(batchId === null ? ['Batch'] : []), 'Google email', 'Monthly fee', 'Scholarship', 'Sign-in'].map(label => (
+              <th key={label} scope="col" role="columnheader" className={label === 'Monthly fee' ? 'num' : undefined}>{label}</th>
+            ))}
+            <th scope="col" role="columnheader"><span className="sr-only">Actions</span></th>
+          </tr></thead>
+          <tbody role="rowgroup">{visible.map(student => <tr key={student.uuid} role="row">
+            <th scope="row" role="rowheader"><Person name={student.name} sub={student.id} /></th>
+            {batchId === null && <td role="cell" data-label="Batch">{student.batch}</td>}
+            <td role="cell" data-label="Google email" className="stacked-full">{student.email || <span className="text-danger">Missing</span>}</td>
+            <td role="cell" data-label="Monthly fee" className="num">{student.defaultMonthlyFee == null ? <span className="text-muted">Not set</span> : `৳${student.defaultMonthlyFee.toLocaleString('en-BD')}`}</td>
+            <td role="cell" data-label="Scholarship">{student.defaultScholarshipPercent ? formatScholarship(student.defaultScholarshipPercent) : <span className="text-muted">None</span>}</td>
+            <td role="cell" data-label="Sign-in">{student.linkedUserId ? <StatusPill status="Linked" /> : <StatusPill tone="neutral">Not signed in yet</StatusPill>}</td>
+            <td role="cell" className="stacked-full"><div className="flex flex-wrap justify-end gap-1">
               {student.isActive && <button type="button" className="btn btn-ghost btn-sm" title="Edit" aria-label={`Edit ${student.name}`} onClick={() => setEditor(student)}><Pencil size={16} aria-hidden="true" /></button>}
               {student.linkedUserId && <button type="button" className="btn btn-ghost btn-sm" title="Unlink Google account" aria-label={`Unlink ${student.name}'s Google account`} onClick={() => unlink(student)}><UserMinus size={15} aria-hidden="true" /></button>}
               {student.isActive

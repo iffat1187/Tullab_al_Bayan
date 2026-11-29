@@ -28,13 +28,13 @@ function HomeworkList({ assignments, actions, emptyText = 'No homework has been 
   const today = todayInDhaka()
 
   return (
-    <ol className="grid gap-3">
+    <ol className="grid grid-cols-1 gap-3">
       {assignments.map(item => {
         const isOverdue = Boolean(item.deadline && item.deadline < today)
         return (
           <li key={item.id} className="panel panel-body">
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <h3 className="text-lg break-words">{item.title}</h3>
+              <h3 className="min-w-0 text-lg">{item.title}</h3>
               {item.deadline && (isOverdue
                 ? <StatusPill status="Overdue">Was due {formatDate(item.deadline)}</StatusPill>
                 : <StatusPill tone="brand">Due {formatDate(item.deadline)}</StatusPill>)}
@@ -42,7 +42,7 @@ function HomeworkList({ assignments, actions, emptyText = 'No homework has been 
             <p className="mt-1 text-sm text-muted">
               Published <time dateTime={item.publishedAt}>{formatPublishedDate(item.publishedAt)}</time>
             </p>
-            <p className="mt-3 max-w-[70ch] whitespace-pre-wrap break-words">{item.instructions}</p>
+            <p className="mt-3 max-w-[70ch] whitespace-pre-wrap">{item.instructions}</p>
             {actions?.(item)}
           </li>
         )

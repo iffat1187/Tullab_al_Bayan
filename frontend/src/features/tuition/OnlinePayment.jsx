@@ -176,7 +176,7 @@ export default function OnlinePayment() {
       ) : !visibleMethods ? (
         <LoadingState>Loading payment instructions…</LoadingState>
       ) : visibleMethods.length ? (
-        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 @min-[36rem]/portal:grid-cols-2">
           {visibleMethods.map(method => (
             <PaymentMethodCard key={method.id} method={method} instruction={instructions[method.id]}
               canEdit={canEdit} onChange={updateInstruction} />

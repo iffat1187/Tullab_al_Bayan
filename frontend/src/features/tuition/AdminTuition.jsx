@@ -120,17 +120,17 @@ function TuitionRow({ student, record, mode, onSaved }) {
   }
 
   return (
-    <tr data-dirty={dirty || undefined} onKeyDown={onKeyDown}>
-      <th scope="row">
+    <tr role="row" data-dirty={dirty || undefined} onKeyDown={onKeyDown}>
+      <th scope="row" role="rowheader">
         <Person name={student.name} sub={student.id + (student.note ? ', ' + student.note.toLowerCase() : '')} />
       </th>
-      <td>
+      <td role="cell" data-label="Base fee">
         {mode === 'payment' ? (
           record?.baseFee == null ? feeNotSetStatus : formatTuitionAmount(record.baseFee)
         ) : (
           <input
             aria-label={`Base fee for ${student.name}`}
-            className={fieldClass + ' min-w-28'}
+            className={fieldClass}
             type="number"
             min="0"
             step="0.01"
@@ -140,11 +140,11 @@ function TuitionRow({ student, record, mode, onSaved }) {
           />
         )}
       </td>
-      <td>
+      <td role="cell" data-label="Scholarship">
         {mode === 'payment' ? (
           formatScholarship(scholarship, '0%')
         ) : (
-          <span className="inline-flex items-center gap-1">
+          <span className="inline-flex max-w-full items-center gap-1">
             <input
               aria-label={`Scholarship percent for ${student.name}`}
               aria-invalid={Boolean(parsedScholarship.error)}
@@ -162,10 +162,10 @@ function TuitionRow({ student, record, mode, onSaved }) {
           </span>
         )}
       </td>
-      <td className="whitespace-nowrap font-semibold tabular-nums">
+      <td role="cell" data-label="Amount due" className="font-semibold tabular-nums">
         {due === null ? feeNotSetStatus : formatTuitionAmount(due)}
       </td>
-      <td>
+      <td role="cell" data-label="Status">
         {record && !paymentDisabled && ['management', 'payment'].includes(mode) ? (
           <select
             aria-label={`Payment for ${student.name}`}
@@ -184,7 +184,7 @@ function TuitionRow({ student, record, mode, onSaved }) {
           <StatusPill status={rowStatus} />
         )}
       </td>
-      <td className="w-px whitespace-nowrap">
+      <td role="cell" className="stacked-full">
         {mode === 'payment' ? (
           saving ? <span className="text-sm text-muted">Saving…</span> : null
         ) : dirty || saving ? (
@@ -319,7 +319,7 @@ function BatchTuition({ batchId, batch, batches, students, month, onMonthChange,
 
   return (
     <>
-      <section className="panel panel-body grid gap-4 sm:grid-cols-2 lg:grid-cols-[12rem_minmax(0,1fr)_auto] lg:items-end" aria-label="Tuition filters">
+      <section className="panel panel-body grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] items-end gap-4" aria-label="Tuition filters">
         <label className="label">
           Billing month
           <input
@@ -379,7 +379,7 @@ function BatchTuition({ batchId, batch, batches, students, month, onMonthChange,
         ))}
       </section>
       <p className="mt-2 text-sm text-muted">
-        {filter === 'All statuses' ? 'Tap a number to show only those students.' : <>Showing {filter.toLowerCase()} only. <button type="button" className="text-brand underline" onClick={() => selectFilter('All statuses')}>Show everyone</button></>}
+        {filter === 'All statuses' ? 'Tap a number to show only those students.' : <>Showing {filter.toLowerCase()} only. <button type="button" className="btn btn-ghost btn-sm underline" onClick={() => selectFilter('All statuses')}>Show everyone</button></>}
         {[noAmountDueStatus, notGeneratedStatus].filter(status => counts[status] > 0).map(status => ` ${status}: ${counts[status]}.`)}
       </p>
 
@@ -392,15 +392,15 @@ function BatchTuition({ batchId, batch, batches, students, month, onMonthChange,
           <EmptyState>{counts[filter] === 0 ? emptyByStatus[filter] : 'No students match your search.'}</EmptyState>
         ) : (
           <div className="table-scroll" role="region" tabIndex={0} aria-label="Tuition roster">
-            <table className="data-table">
-              <thead>
-                <tr>
+            <table className="data-table stacked-table" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
                   {['Student', 'Base fee', 'Scholarship', 'Amount due', 'Status', ''].map(label => (
-                    <th key={label || 'action'} scope="col">{label || <span className="sr-only">Action</span>}</th>
+                    <th key={label || 'action'} scope="col" role="columnheader">{label || <span className="sr-only">Action</span>}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {rows.map(({ student, record }) => (
                   <TuitionRow
                     key={`${month}:${student.uuid}`}
