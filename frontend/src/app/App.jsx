@@ -5,6 +5,7 @@ import AccountAvatar from '../features/auth/AccountAvatar.jsx'
 import MyProfile from '../features/auth/MyProfile.jsx'
 import { startGoogleSignIn } from '../features/auth/supabaseAuth.js'
 import { useLiveAuth } from '../features/auth/useLiveAuth.js'
+import PortalFooter from '../components/PortalFooter.jsx'
 import { KhatamPattern, Notice, ToastProvider } from '../components/ui.jsx'
 import { navigationFor, roleLabels, WorkspacePage } from './portalNavigation.jsx'
 import './portal.css'
@@ -62,49 +63,52 @@ function SignIn({ configured, callbackError }) {
   }
 
   return (
-    <main className="sign-in">
-      <section className="sign-in-intro brand-surface" aria-label="Al Bayan Institute">
-        <KhatamPattern opacity={0.12} />
-        <Brand />
-        <div>
-          <p className="sign-in-greeting" lang="ar" dir="rtl">السَّلَامُ عَلَيْكُمْ</p>
-          <h1>Your Arabic classroom, in one place.</h1>
-          <p>Homework, attendance and tuition for every class at Al Bayan Institute.</p>
-        </div>
-        <div className="sign-in-points" aria-label="What you can do here">
-          <span>Daily attendance</span><span>Batch homework</span><span>Monthly tuition</span><span>Class calendar</span>
-        </div>
-      </section>
-      <section className="sign-in-content" aria-labelledby="form-title">
-        <div className="sign-in-card">
-          <h2 id="form-title">Sign in</h2>
-          <p>Use the Google account you gave the institute office.</p>
+    <div className="sign-in-layout">
+      <main className="sign-in">
+        <section className="sign-in-intro brand-surface" aria-label="Al Bayan Institute">
+          <KhatamPattern opacity={0.12} />
+          <Brand />
+          <div>
+            <p className="sign-in-greeting" lang="ar" dir="rtl">السَّلَامُ عَلَيْكُمْ</p>
+            <h1>Your Arabic classroom, in one place.</h1>
+            <p>Homework, attendance and tuition for every class at Al Bayan Institute.</p>
+          </div>
+          <div className="sign-in-points" aria-label="What you can do here">
+            <span>Daily attendance</span><span>Batch homework</span><span>Monthly tuition</span><span>Class calendar</span>
+          </div>
+        </section>
+        <section className="sign-in-content" aria-labelledby="form-title">
+          <div className="sign-in-card">
+            <h2 id="form-title">Sign in</h2>
+            <p>Use the Google account you gave the institute office.</p>
 
-          {!configured && (
-            <Notice tone="warn" className="mt-5">
-              Sign-in is not set up on this computer. Add <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> to <code>.env.local</code>.
-            </Notice>
-          )}
+            {!configured && (
+              <Notice tone="warn" className="mt-5">
+                Sign-in is not set up on this computer. Add <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> to <code>.env.local</code>.
+              </Notice>
+            )}
 
-          <button
-            type="button"
-            className="google-button"
-            disabled={!configured || starting}
-            aria-describedby={displayedError ? 'sign-in-error' : undefined}
-            onClick={handleGoogleSignIn}
-          >
-            <GoogleLogo />
-            {starting ? 'Opening Google…' : 'Continue with Google'}
-          </button>
+            <button
+              type="button"
+              className="google-button"
+              disabled={!configured || starting}
+              aria-describedby={displayedError ? 'sign-in-error' : undefined}
+              onClick={handleGoogleSignIn}
+            >
+              <GoogleLogo />
+              {starting ? 'Opening Google…' : 'Continue with Google'}
+            </button>
 
-          {displayedError && (
-            <p id="sign-in-error" className="field-error mt-3" role="alert">{displayedError}</p>
-          )}
+            {displayedError && (
+              <p id="sign-in-error" className="field-error mt-3" role="alert">{displayedError}</p>
+            )}
 
-          <p className="sign-in-help">Can't get in? Ask the office to check that your email is on your student record.</p>
-        </div>
-      </section>
-    </main>
+            <p className="sign-in-help">Can't get in? Ask the office to check that your email is on your student record.</p>
+          </div>
+        </section>
+      </main>
+      <PortalFooter />
+    </div>
   )
 }
 
@@ -258,10 +262,13 @@ function PortalLayout({ role, account, onSignOut, signOutError, groups }) {
           {sidebar}
         </dialog>
       </> : sidebar}
-      <main id="portal-content" tabIndex={-1} className="portal-content">
-        {signOutError && <Notice tone="error" className="mb-4">{signOutError}</Notice>}
-        <div key={pathname} className="page-enter"><Outlet context={{ role, account }} /></div>
-      </main>
+      <div className="portal-workspace">
+        <main id="portal-content" tabIndex={-1} className="portal-content">
+          {signOutError && <Notice tone="error" className="mb-4">{signOutError}</Notice>}
+          <div key={pathname} className="page-enter"><Outlet context={{ role, account }} /></div>
+        </main>
+        <PortalFooter />
+      </div>
     </div>
     </ToastProvider>
   )
